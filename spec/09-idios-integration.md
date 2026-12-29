@@ -1,0 +1,67 @@
+# Shelf ↔ IDIOS Integration
+
+**Status:** ACCEPTED contract baseline; implementation and per-platform conformance pending  
+**Contract:** idios.product-integration 1.0.0  
+**Owner:** Shelf product  
+**Consumer/host:** IDIOS
+
+## Product boundary
+
+Shelf is an independent Reader product. IDIOS is an additional host/integration environment. Shelf remains independently installable, launchable, and usable without IDIOS, account, or hosted server.
+
+Shelf is the sole authority for library/document identity, imported PDF bytes, external document locators, bookmarks, annotations, quotes, reading progress, reading sessions, Reader search, Reader metadata, Reader migrations, and Reader exports. IDIOS owns its own Notes, Projects, Plans, and cross-domain links. An IDIOS record may reference a Shelf object, but it may not become an alternative authoritative copy.
+
+## Runtime model
+
+- Shelf is a separately supervised local runtime.
+- IDIOS lazily starts Shelf or attaches to an already-running instance.
+- Standalone Shelf and IDIOS integration attach to the same per-user Shelf profile.
+- At most one writable runtime/migration owner is permitted for a profile; use a process lease and OS lock.
+- Shelf runtime communicates with IDIOS over the Product Integration Contract via Unix domain socket (Linux/macOS) or Windows named pipe.
+- The IPC transport uses HTTP/1.1 semantics, OS peer authentication, JSON control operations, streaming document bytes, and resumable Server-Sent Events.
+- IDIOS exposes same-origin UI/API routes and proxies authorized requests. No browser connection to IPC and no private Shelf database access.
+- If Shelf is unavailable/incompatible, IDIOS continues to work; Reader links become unavailable/stale and read-only.
+
+## Canonical profile and library
+
+- One default Shelf profile per OS user for the initial desktop release.
+- The profile contains a Shelf-owned database, migrations, managed content directory, and secure access-locator store.
+- A managed import creates one Shelf-managed content copy. An external link stores an opaque locator separately and never claims ownership of the external file.
+- IDs are stable UUIDv7 and are independent of paths or content fingerprints.
+- IDIOS stores only product ID, profile ID, object type, object ID, optional version, safe display snapshot, and deep link.
+- The standalone Shelf UI and IDIOS integrated view resolve and mutate the same objects through the Shelf API.
+- Browser-only IndexedDB profiles are separate; no implicit peer sync or merging.
+
+## v1 integrated capabilities
+
+Shelf provides library/profile discovery, paginated document listing, import, document metadata, document content streaming, open/deep-link, reading progress read/write, annotation CRUD, bookmark CRUD, quote CRUD, Reader search, and event stream. Exact paths and common HTTP semantics are in the canonical [Product Integration Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md).
+
+The IDIOS host may expose navigation, global search entry points, project/note/plan links, and cross-domain launch context. It may not read Shelf's private SQL schema or use a file path as an object identity.
+
+## Events and stale references
+
+Shelf emits versioned document, annotation, bookmark, quote, progress, and deletion events. Events carry stable identifiers, version markers and timestamps, not full PDF bytes or private text.
+
+When a referenced object changes, IDIOS refreshes the display snapshot. When it is deleted or unavailable, IDIOS marks the reference accordingly and offers cleanup; it does not silently delete unrelated IDIOS records. No direct cascading delete across product boundaries.
+
+## Backup and portability
+
+Shelf exports its own records and any Shelf-managed PDF content as a product-owned immutable snapshot. The IDIOS backup coordinator requests that export; it never reads Shelf's private DB or copies a live database file. The same Shelf object/content appears once in an integrated .idiosbackup. External links are recorded as external references unless the user opts to include reachable files.
+
+## Failure, update, and compatibility
+
+- IDIOS waits for readiness and a compatible product descriptor before enabling integrated Shelf.
+- Runtime lease heartbeat: 10 seconds; expiry: 30 seconds; last-client idle shutdown: 5 minutes, unless an open document stream, active operation, or pending write exists.
+- A runtime update is staged side-by-side; Shelf owns all Shelf migrations and data-integrity checks.
+- Contract major support: current and previous major for 12 months. A breaking change receives a migration path and at least 90 days deprecation notice, except an urgent documented security fix.
+- Shelf failure never blocks IDIOS core operations and does not create IDIOS-owned substitute Reader data.
+
+## Acceptance gates
+
+1. Open a library from standalone Shelf and from IDIOS and verify identical profile/document IDs and data.
+2. Confirm one Shelf runtime/profile lease and no concurrent writer.
+3. Confirm no duplicate PDF copy or annotation/progress records during integration.
+4. Verify all Reader writes use Shelf application services.
+5. Verify UI proxy and IPC peer authentication on Windows, Linux, and macOS.
+6. Verify process restart, update rollback, unavailable state, event resume, and idempotent retry.
+7. Verify standalone and integrated Shelf export/restore and inclusion in .idiosbackup.
