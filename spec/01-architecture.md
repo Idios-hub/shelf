@@ -4,7 +4,7 @@
 
 Shelf is an independently distributable product and the canonical owner of the Reader domain in both standalone and IDIOS-integrated use. IDIOS integrates Shelf through a public contract; it does not own or duplicate Shelf document, annotation, quote, bookmark, or reading-progress records. The same library must be usable from either product without copying source PDFs or creating duplicate authoritative records.
 
-The hosted composition mechanism (shared in-process modules, a bundled local runtime, or IPC) remains open. Any hosted storage adapter must preserve Shelf's standalone data model, migration path, and offline behavior. IDIOS may own cross-domain links from its Notes, Projects, and Plans to stable Shelf IDs, but it does not become the Reader data authority.
+The hosted composition is selected: Shelf is a separately supervised local runtime, launched lazily or discovered by IDIOS and reached through the versioned public contract over private OS IPC (Unix domain sockets on Linux/macOS; Windows named pipes). IDIOS proxies the integrated browser experience through same-origin routes and never imports Shelf's private packages or opens its database. Standalone Shelf and IDIOS attach to the same single-writer Shelf profile/runtime. Shelf owns the database, schema migrations, document store, access locators, annotations, quotes, bookmarks, reading progress, and Reader export/import. IDIOS may retain stable Shelf IDs and small non-authoritative display snapshots but does not copy PDFs or Reader records. A browser-only IndexedDB/PWA profile is separate until explicitly connected or imported/exported. See [ADR-0015](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0015-separate-product-runtimes.md), [ADR-0016](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0016-shelf-library-ownership-and-sharing.md), and the [Product Integration Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md).
 
 See [ADR-0012](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0012-three-product-composition.md).
 
@@ -111,3 +111,14 @@ Reader workflows are implemented once in the platform-independent `@shelf/reader
 Web-only composition belongs under `apps/web/src/features/{feature}/` with a public `index.ts`, a small controller, and isolated presentational components. The feature consumes use-case contracts; it does not import PDF.js, IndexedDB, backend internals, or the monolithic Reader workspace.
 
 Backend code follows `domain → application → ports → adapters`. The SQLite adapter receives a host-owned `database/sql` connection. HTTP is a thin optional adapter; local Reader operation does not require a server.
+
+
+## IDIOS integrated runtime requirements
+
+- The standalone Shelf shell and IDIOS integration must attach to one per-profile Shelf runtime; a profile lease prevents two writable runtimes or concurrent migrations.
+- The first release uses one default Shelf profile per OS user unless the user creates another profile explicitly.
+- Runtime discovery exposes product identity, build ID, contract versions, profile ID, capabilities, health, and readiness. IDIOS disables only the Shelf integration when compatibility/readiness fails.
+- IDIOS browser requests are same-origin requests to the IDIOS host; the host proxies authorized operations to Shelf over OS IPC. Browser JavaScript never receives the IPC endpoint or process credential.
+- Managed PDF imports are stored once by Shelf. External file links remain external and are reported as external dependencies in backups unless the user elects to include them.
+- Shelf owns all mutations to Reader data and managed content. Cross-product references do not grant access and are never path-based.
+- On Shelf failure, IDIOS displays linked Reader data as unavailable/stale and read-only; it never creates replacement Reader writes.
