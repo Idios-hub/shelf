@@ -34,7 +34,7 @@ Shelf is the sole authority for library/document identity, imported PDF bytes, e
 
 ## v1 integrated capabilities
 
-Shelf provides library/profile discovery, paginated document listing, import, document metadata, document content streaming, open/deep-link, reading progress read/write, annotation CRUD, bookmark CRUD, quote CRUD, Reader search, and event stream. Exact paths and common HTTP semantics are in the canonical [Product Integration Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md).
+Shelf provides library/profile discovery, paginated document listing, import, document metadata, document content streaming, open/deep-link, reading progress read/write, annotation CRUD, bookmark CRUD, quote CRUD, Reader search, and event stream. Exact paths and common HTTP semantics are in the canonical [Product Integration Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md). The detailed HTTP Range/partial-content behavior and resumable import protocol are not yet frozen; they are tracked as CPD-007 in the [cross-product contract detail register](https://github.com/Idios-hub/spec/blob/main/docs/contracts/contract-detail-register.md).
 
 The IDIOS host may expose navigation, global search entry points, project/note/plan links, and cross-domain launch context. It may not read Shelf's private SQL schema or use a file path as an object identity.
 
