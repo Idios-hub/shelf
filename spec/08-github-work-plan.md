@@ -1,6 +1,6 @@
 # Shelf — GitHub work plan
 
-This document records the issue taxonomy, release milestones, and dependency plan used by the repository.
+This document records Shelf's product-local milestones and dependencies. Cross-repository sequencing is owned by [spec #4](https://github.com/Idios-hub/spec/issues/4) and the [Integrated Product Delivery Roadmap](https://github.com/Idios-hub/spec/blob/main/docs/implementation/roadmap.md).
 
 ## Milestones
 
@@ -51,8 +51,8 @@ Platforms: platform:windows, platform:macos, platform:linux, platform:android, p
 - #29 Concept extraction, flashcard, and quiz drafts.
 
 ### Epic D — Cross-platform Standalone Release (1.0)
-- #30 Desktop runtime/package decision.
-- #31 Windows/macOS/Linux installers and secure credential adapters.
+- #30 Implement selected local runtime and desktop packaging prototype.
+- #31 Windows/macOS/Linux file, credential, IPC and package adapters.
 - #32 Android document access and local persistence.
 - #33 iOS document access and local persistence.
 - #34 Native notifications, lifecycle, backup, and permissions.
@@ -66,3 +66,18 @@ Platforms: platform:windows, platform:macos, platform:linux, platform:android, p
 - Knowledge capture depends on persisted annotations/quotes.
 - Mobile standalone release depends on native file access and local persistence, not merely a Capacitor WebView.
 - OCR, sync, and cross-document retrieval remain deferred until the single-document local flow is reliable.
+
+
+## IDIOS integrated delivery
+
+Shelf's integration is part of the cross-repository delivery roadmap:
+- Phase 1: complete the remaining 0.1 browser/offline/restart gate, then build the selected local runtime and profile lease (#2, #30, #31).
+- Phase 2: expose the Shelf v1 product descriptor, private OS IPC and Reader API.
+- Phase 3: migrate legacy IDIOS Reader data through Shelf-owned import APIs and reconcile document/content IDs.
+- Phase 4: serve the same Shelf Reader experience through the IDIOS same-origin proxy.
+- Phase 5: implement product-owned immutable export/import for inclusion in .idiosbackup.
+- Phase 6/7: prove standalone/integrated behavior, offline operation, update/rollback, packaging and cross-platform E2E.
+
+The standalone AI Companion (0.2), Knowledge & Portability (0.3), and mobile 1.0 tracks remain Shelf-owned product roadmap work. They must not be made prerequisites for the basic integrated Reader vertical slice except where a concrete dependency is listed by Issue #76.
+
+Canonical Shelf integration contract: [spec/09-idios-integration.md](09-idios-integration.md). Cross-product parent: [spec #4](https://github.com/Idios-hub/spec/issues/4).
