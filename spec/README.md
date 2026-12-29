@@ -13,6 +13,7 @@ This directory is the normative product and engineering specification. It define
 | [06 — Quality and security](06-quality-security.md) | Testing, performance, privacy, accessibility, and release gates |
 | [07 — Roadmap](07-roadmap.md) | Delivery phases and exit criteria |
 | [08 — Work plan](08-github-work-plan.md) | GitHub issues, labels, milestones, and dependency map |
+| [09 — IDIOS integration](09-idios-integration.md) | Shelf-owned runtime, shared library profile, public API, local IPC, backup, and compatibility |
 
 ## Product decisions
 
@@ -23,6 +24,7 @@ This directory is the normative product and engineering specification. It define
 5. Documents, reading state, and annotations remain local by default.
 6. PDF.js is used behind a product-owned adapter.
 7. The application starts as a modular system with explicit ports/adapters, not a microservice fleet.
+9. Shelf's IDIOS integration uses a separate Shelf runtime and the same Shelf-owned profile; it does not share private source packages or databases with IDIOS.
 8. The legacy catalog is preserved under archive/ and is not the new application schema.
 
 ## How to use this specification
