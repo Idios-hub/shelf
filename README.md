@@ -20,6 +20,12 @@
 
 Shelf brings a focused PDF reader, reliable annotations, and a source-grounded AI companion into one portable application. Your documents and reading history stay under your control. Choose a local model, a cloud provider, or no AI at all.
 
+## Relationship with IDIOS
+
+Shelf is an independent product and the canonical owner of the Reader domain: library/document identity, reading progress, bookmarks, annotations, and quotes. Shelf is also integrated into the IDIOS product as its reading experience. The integrated IDIOS experience must use Shelf's public contract and the same Shelf library; it must not create a second authoritative Reader database or copy PDFs just to display them in IDIOS. Shelf remains independently usable without IDIOS, an account, or a hosted service. Runtime composition and the hosted-mode storage adapter are being specified with IDIOS.
+
+See [the IDIOS product-composition decision](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0012-three-product-composition.md).
+
 ## What Shelf is
 
 - **A reader first.** Navigate, search, select, bookmark, highlight, and take notes without needing an AI provider or an internet connection.
