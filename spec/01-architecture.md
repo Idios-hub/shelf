@@ -1,5 +1,13 @@
 # Shelf — Architecture
 
+## Relationship with IDIOS
+
+Shelf is an independently distributable product and the canonical owner of the Reader domain in both standalone and IDIOS-integrated use. IDIOS integrates Shelf through a public contract; it does not own or duplicate Shelf document, annotation, quote, bookmark, or reading-progress records. The same library must be usable from either product without copying source PDFs or creating duplicate authoritative records.
+
+The hosted composition mechanism (shared in-process modules, a bundled local runtime, or IPC) remains open. Any hosted storage adapter must preserve Shelf's standalone data model, migration path, and offline behavior. IDIOS may own cross-domain links from its Notes, Projects, and Plans to stable Shelf IDs, but it does not become the Reader data authority.
+
+See [ADR-0012](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0012-three-product-composition.md).
+
 ## Architectural shape
 
 Start as an independently distributable **modular application with explicit ports and adapters**. Do not split every feature into a process or microservice.
