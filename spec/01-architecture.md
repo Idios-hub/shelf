@@ -53,6 +53,16 @@ Shelf
 - A module may not query another module's private database tables.
 - Shared packages must have a narrow purpose and public API; avoid an unbounded common or utils package.
 
+### Profile catalog and lifecycle
+
+Shelf owns a local profile catalog for the authenticated OS user. Each library profile receives an owner-generated immutable UUIDv7 `profile_id`; the identity is never the display name or storage path. Multiple profiles may exist for one OS user, but each Shelf profile remains one canonical Reader library with its own database, migrations, managed content and access-locator store. Shelf supports owner-side create, rename, default selection, archive, Trash/recovery and explicitly confirmed permanent purge under ADR-0035.
+
+The IDIOS workspace is a separate IDIOS-owned profile ID. IDIOS stores an explicit binding to one exact Shelf `profile_id`; it never assumes the IDs match, infers the Shelf profile from the active/last-opened/default library, or edits the Shelf catalog. Each Shelf profile may be actively bound to only one IDIOS workspace in v1. Standalone Shelf can still open that same profile as another client of the shared per-profile runtime. Detaching an IDIOS binding does not delete the Shelf library.
+
+Profile selection is explicit. When more than one eligible Shelf profile exists and no profile ID was supplied by the standalone launch context, Shelf shows its own profile picker. Integrated IDIOS always passes the exact bound Shelf `profile_id`; missing/archived profiles are unavailable and never trigger a fallback. A profile with active runtime attachments/nonterminal work cannot be archived/deleted until the owner performs a safe drain under the per-profile lock.
+
+Normative mapping and lifecycle: [ADR-0035](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0035-product-profile-lifecycle-and-workspace-bindings.md) and [Product Integration Contract §§2.1–2.3](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md).
+
 ## Standalone runtime modes
 
 ### Standalone local
@@ -133,7 +143,7 @@ Backend code follows `domain → application → ports → adapters`. The SQLite
 ## IDIOS integrated runtime requirements
 
 - The standalone Shelf shell and IDIOS integration must attach to one per-profile Shelf runtime; a profile lease prevents two writable runtimes or concurrent migrations.
-- The first release uses one default Shelf profile per OS user unless the user creates another profile explicitly.
+- The first Shelf profile created for an OS user becomes that product catalog's default. Multiple independent Shelf profiles are supported in v1 when the user explicitly creates them; each profile is its own library and owns its own Reader database/content store. The default is a standalone launch convenience, not an implicit IDIOS workspace binding.
 - Runtime discovery exposes product identity, build ID, contract versions, profile ID, capabilities, health, and readiness. IDIOS disables only the Shelf integration when compatibility/readiness fails. When the integrated Reader UI is included, the Shelf product descriptor advertises `idios.integrated-ui` in `supported_contracts` and exposes `GET /.well-known/integrated-ui.json` with the exact UI manifest digest and UI contract version; see [ADR-0033](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0033-integrated-ui-asset-contract.md) and the [runtime descriptor schema](https://github.com/Idios-hub/spec/blob/main/schemas/integrated-ui-runtime-descriptor.schema.json).
 - IDIOS browser requests are same-origin requests to the IDIOS host; the host proxies authorized operations to Shelf over OS IPC. Browser JavaScript never receives the IPC endpoint or process credential.
 - Managed PDF imports are stored once by Shelf. External file links remain external and are reported as external dependencies in backups unless the user elects to include them.
