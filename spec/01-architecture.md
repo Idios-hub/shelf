@@ -93,6 +93,18 @@ Shelf owns the OS `shelf://` scheme registration and the owner-side resolver. In
 
 A Shelf-local AI job URI is not part of the v1 cross-product resolver; it must not be interpreted as a Viraz task link.
 
+## Integrated UI delivery
+
+The standalone Shelf shell and its UI source/build remain Shelf-owned. If the integrated Reader UI is included in a release, Shelf publishes a `ui-manifest.json` bound to its exact product build and containing the complete hashed static asset inventory. IDIOS verifies the release-lock pin, runtime descriptor match, entrypoints and every asset before loading the UI into the IDIOS-owned HTML shell.
+
+In integrated mode:
+- IDIOS owns `/shelf`, the global navigation/shell, same-origin API proxy, bootstrap/session hand-off, CSP and asset host.
+- Shelf owns Reader feature routes under `/shelf`, its interaction/state behavior and the manifest-declared module/stylesheet entrypoints.
+- Static assets are served from build- and digest-addressed URLs under `/integrations/shelf/`; Shelf never hands browser code an IPC address or private file path.
+- Integrated bundles do not provide top-level HTML or register a service worker. Standalone Shelf Web/PWA remains on its own origin and is not merged into the IDIOS origin's storage or service-worker scope.
+
+See [ADR-0033](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0033-integrated-ui-asset-contract.md) and the canonical [Product Integration Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md).
+ 
 ## Dependency direction
 
 ```text
