@@ -69,6 +69,27 @@ Shelf provides library/profile discovery, paginated document listing, import, do
 
 The IDIOS host may expose navigation, global search entry points, project/note/plan links, and cross-domain launch context. It may not read Shelf's private SQL schema or use a file path as an object identity.
 
+
+## Stream quotas and backpressure (ADR-0037)
+
+Shelf follows the accepted cross-product [Stream Resource Limits and Backpressure Policy](https://github.com/Idios-hub/spec/blob/main/docs/contracts/stream-resource-limits.md) and [ADR-0037](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0037-stream-backpressure-and-resource-quotas.md). The common quotas are enforced per authenticated OS principal, exact Shelf profile ID and active runtime generation; standalone and IDIOS-integrated clients share the same budget.
+
+Shelf's v1 effective limits may be lower than, but never exceed, the common ceilings: four concurrent PDF content responses; four SSE subscriptions; two concurrent export artifact/reference-index responses; two active import sessions; eight in-flight chunk bodies per profile and four per import; two active snapshot sessions and two concurrent snapshot-page reads, with a 1 MiB page maximum. All egress streams also consume the shared eight-stream aggregate ceiling. The 4 MiB import chunk size and 24-hour idle/72-hour absolute session TTL remain unchanged from ADR-0031.
+
+Application/proxy buffering is limited to 256 KiB per egress stream and 2 MiB per process/profile; upload receive buffering is limited to 64 KiB per chunk request and 512 KiB per profile. Shelf streams chunk bytes directly into bounded staging/hash processing and never buffers a complete 4 MiB chunk or PDF in application memory to satisfy an upload/download. IDIOS independently applies its own limits and propagates backpressure/abort to Shelf.
+
+PDF content reads preserve strong SHA-256 ETag, exact Content-Length, single-range 206/416 and If-Range semantics. After disconnect or 60 seconds without downstream byte progress, the response closes; the client resumes only with the same validator and a byte Range. It must not append bytes from a different representation.
+
+Durable Shelf events are never dropped to satisfy a queue limit. Each SSE connection has bounded event and byte queues, sends heartbeat comments at least every 15 seconds, and lasts at most 30 minutes. If a consumer is blocked for 30 seconds, Shelf closes the connection; the consumer reconnects from its last successfully processed opaque cursor. Token/progress-like presentation samples are ephemeral and may be coalesced/dropped, but Shelf durable state-change events retain ADR-0030 replay semantics.
+
+Import chunk request bodies have a 60-second no-progress idle timeout and ten-minute absolute bound. If a chunk has not been fully received, verified and durably accepted before disconnect/timeout, its incomplete staging fragment is discarded and the client retries the exact same import ID/index/body digest with the same Idempotency-Key. An accepted chunk remains durable and updates the same import Operation; disconnect does not cancel that Operation. Explicit cancellation remains a separate idempotent API command.
+
+Export artifacts and reference indexes are immutable snapshot content and support strong SHA-256 ETag plus single-range/If-Range resume. Snapshot sessions retain their 30-minute default TTL; explicit renewal cannot extend beyond two hours from creation and never changes the captured view/watermark. Disconnecting an artifact/page read does not release the snapshot or alter a backup Operation.
+
+Quota exhaustion before response admission returns 429 `quota_exceeded`, Retry-After and RFC 9457 Problem Details. Once response headers have been sent, Shelf closes a stalled stream rather than attempting to change its HTTP status or inject an error document into PDF bytes. Shelf advertises `stream-limits-v1` in its existing descriptor capabilities and serves authenticated, read-only `GET /.well-known/stream-limits.json`; its response conforms to the [stream resource limits schema](https://github.com/Idios-hub/spec/blob/main/schemas/stream-resource-limits.schema.json).
+
+Implementation, browser, memory-bound and slow-consumer conformance remain pending. This section defines the target contract only.
+
 ## Canonical deep links
 
 Shelf owns the `shelf://` OS scheme and the only authoritative deep-link resolver. V1 links are profile-bound:
