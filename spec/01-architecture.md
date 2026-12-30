@@ -105,7 +105,7 @@ A Shelf-local AI job URI is not part of the v1 cross-product resolver; it must n
 
 ## Integrated UI delivery
 
-The standalone Shelf shell and its UI source/build remain Shelf-owned. If the integrated Reader UI is included in a release, Shelf publishes a `ui-manifest.json` bound to its exact product build and containing the complete hashed static asset inventory. IDIOS verifies the release-lock pin, runtime descriptor match, entrypoints and every asset before loading the UI into the IDIOS-owned HTML shell.
+Shelf advertises `idios.product-profiles` 1.0.0 in `supported_contracts` whenever the owner profile catalog/lifecycle API is available to IDIOS. The descriptor's `profile_id` remains the exact profile attached to that runtime. The standalone Shelf shell and its UI source/build remain Shelf-owned. If the integrated Reader UI is included in a release, Shelf publishes a `ui-manifest.json` bound to its exact product build and containing the complete hashed static asset inventory. IDIOS verifies the release-lock pin, runtime descriptor match, entrypoints and every asset before loading the UI into the IDIOS-owned HTML shell.
 
 In integrated mode:
 - IDIOS owns `/shelf`, the global navigation/shell, same-origin API proxy, bootstrap/session hand-off, CSP and asset host.
