@@ -51,7 +51,7 @@ Every Shelf library/profile has a Shelf-generated immutable UUIDv7. The IDIOS wo
 
 Shelf standalone and the integrated Reader surface attach to the same exact Shelf profile/runtime. Standalone selection uses a profile picker when more than one profile is eligible. IDIOS passes the persisted bound profile ID and never substitutes the default or last-opened profile. Detaching the IDIOS binding preserves all Shelf data. Deleting an IDIOS workspace does not cascade into Shelf. If a Shelf profile is archived/trashed/deleted from standalone, Shelf increments its profile catalog revision and may emit a lifecycle invalidation; IDIOS re-queries the owner catalog and marks the binding unavailable; no cross-product deletion follows.
 
-Shelf advertises `idios.product-profiles` 1.0.0 in `supported_contracts`; profile management is exposed through the common owner API in [Product Integration Contract §§2.1–2.3](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md). Restore allocates a new Shelf profile ID and consumes the complete source-to-target mapping before rewriting Shelf-owned references.
+Shelf advertises `idios.product-profiles` 1.0.0 in `supported_contracts`; profile management follows the [Product Profile Management Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/profile-management.md) and its routes in [Product Integration Contract §§2.1–2.3](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md). Restore allocates a new Shelf profile ID and consumes the complete source-to-target mapping before rewriting Shelf-owned references.
 
 ## v1 integrated capabilities
 
