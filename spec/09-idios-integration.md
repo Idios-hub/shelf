@@ -38,6 +38,20 @@ Shelf provides library/profile discovery, paginated document listing, import, do
 
 The IDIOS host may expose navigation, global search entry points, project/note/plan links, and cross-domain launch context. It may not read Shelf's private SQL schema or use a file path as an object identity.
 
+## Canonical deep links
+
+Shelf owns the `shelf://` OS scheme and the only authoritative deep-link resolver. V1 links are profile-bound:
+- `shelf://document/{document_id}?profile_id={profile_id}&page={zero_based_page}`
+- `shelf://document/{document_id}?profile_id={profile_id}` (saved reading position)
+- `shelf://annotation/{annotation_id}?profile_id={profile_id}`
+- `shelf://quote/{quote_id}?profile_id={profile_id}`
+
+Shelf desktop registers the OS URI handler. IDIOS does not register a competing handler; its integrated UI uses same-origin `/shelf/open/{kind}/{object_id}?profile_id=...` routes and resolves through `POST /v1/deep-links/resolve` over private IPC. Standalone Shelf browser/PWA uses relative `/open/{kind}/{object_id}` routes on its own origin and can resolve only a profile explicitly attached to that app session. Browser-only IndexedDB/PWA profiles are not implicitly connected to the native profile.
+
+The owner resolver validates each URI and current access. Legacy links without `profile_id` resolve only if exactly one accessible Shelf profile exists; multiple profiles require explicit selection. Document opens at the requested page or saved progress. Annotation/quote opens the parent document and focuses the owner-stored anchor. Missing external files show a repair/permission state; deleted resources are stale; Shelf unavailability is retryable. A URI or object ID never grants access. Unsupported browsers without a registered handler have no universal HTTP fallback; link-producing UI offers copy-link and an IDIOS route where available.
+
+Normative rules and response schemas: [ADR-0032](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0032-shelf-deep-link-resolution.md), [resolver request](https://github.com/Idios-hub/spec/blob/main/schemas/shelf-deep-link-resolve-request.schema.json), and [resolution result](https://github.com/Idios-hub/spec/blob/main/schemas/shelf-deep-link-resolution.schema.json).
+
 ## Events and stale references
 
 Shelf emits versioned document, annotation, bookmark, quote, progress, and deletion events. Events carry stable identifiers, version markers and timestamps, not full PDF bytes or private text.
