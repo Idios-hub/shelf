@@ -36,7 +36,7 @@ Normative contract: [ADR-0033](https://github.com/Idios-hub/spec/blob/main/docs/
 
 ## Canonical profile and library
 
-- Multiple owner-managed Shelf profiles are supported in v1; the first created profile becomes the optional default for standalone launch. The default is not an implicit IDIOS binding.
+- Multiple owner-managed Shelf profiles are supported in v1; the first created profile becomes the optional default for standalone launch. The profile catalog is available from the Shelf launcher/supervisor control plane without opening a library database. The default may be highlighted in the standalone picker but requires confirmation when multiple profiles exist; it is not an implicit IDIOS binding.
 - The profile contains a Shelf-owned database, migrations, managed content directory, and secure access-locator store.
 - A managed import creates one Shelf-managed content copy. An external link stores an opaque locator separately and never claims ownership of the external file.
 - IDs are stable UUIDv7 and are independent of paths or content fingerprints.
