@@ -22,6 +22,18 @@ Shelf is the sole authority for library/document identity, imported PDF bytes, e
 - IDIOS exposes same-origin UI/API routes and proxies authorized requests. No browser connection to IPC and no private Shelf database access.
 - If Shelf is unavailable/incompatible, IDIOS continues to work; Reader links become unavailable/stale and read-only.
 
+## Integrated UI asset delivery
+
+Shelf's standalone UI build remains owned and packaged by Shelf. When the integrated Reader surface is included in a release, the Shelf product artifact MUST contain `ui-manifest.json` conforming to the [integrated UI asset manifest](https://github.com/Idios-hub/spec/blob/main/schemas/integrated-ui-asset-manifest.schema.json). The manifest declares Shelf product/build identity, the `idios.product-integration` and `idios.integrated-ui` versions, the fixed `/shelf` route and `/api/integrations/shelf` proxy prefixes, mount entrypoints, and every transitive JS/CSS/worker/WASM/font/image/data asset with byte size, MIME type and SHA-256.
+
+The signed IDIOS product lock pins the UI manifest path, size and digest; Shelf's authenticated runtime descriptor reports the same manifest digest and UI contract version. IDIOS verifies the package, manifest and every asset before activating the UI. Shelf does not serve arbitrary static files directly to browser clients and does not provide its own top-level HTML document for the integrated surface. IDIOS owns the HTML shell, route dispatch, session hand-off, CSP and asset-serving boundary.
+
+Integrated assets are served under immutable build/digest URLs on the IDIOS origin. Shelf does not request remote browser assets or add CSP sources. The integrated build does not register a service worker; standalone PWA behavior remains isolated to Shelf's own origin. Product runtime and UI assets are promoted or rolled back as one Shelf integration generation.
+
+If a Shelf release has no valid UI manifest or descriptor match, IDIOS disables the integrated Reader UI with a clear state while keeping unrelated IDIOS features available. Shelf's standalone app and Shelf API remain independently usable when their own runtime is healthy.
+
+Normative contract: [ADR-0033](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0033-integrated-ui-asset-contract.md) and [Product Integration Contract §8.3](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md).
+
 ## Canonical profile and library
 
 - One default Shelf profile per OS user for the initial desktop release.
@@ -79,5 +91,6 @@ Shelf exports its own records and any Shelf-managed PDF content as a product-own
 5. Verify UI proxy and IPC peer authentication on Windows, Linux, and macOS.
 6. Verify process restart, update rollback, unavailable state, event resume, and idempotent retry.
 7. Verify standalone and integrated Shelf export/restore and inclusion in .idiosbackup.
-8. Verify PDF.js partial loading (206/416, ETag/If-Range and exact Content-Length), streaming through the IDIOS same-origin proxy, interrupted chunk resume, checksum rejection, commit-crash recovery, cancellation and staging cleanup.8. Verify PDF.js partial loading (206/416, ETag/If-Range and exact Content-Length), streaming through the IDIOS same-origin proxy, interrupted chunk resume, checksum rejection, commit-crash recovery, cancellation and staging cleanup.
+8. Verify PDF.js partial loading (206/416, ETag/If-Range and exact Content-Length), streaming through the IDIOS same-origin proxy, interrupted chunk resume, checksum rejection, commit-crash recovery, cancellation and staging cleanup.
 9. Verify Windows/macOS/Linux URI-scheme registration and cold/warm activation; strict URI parsing; explicit profile targeting/legacy profile selection; document/annotation/quote focus; deleted, missing-source, unavailable-runtime and permission-denied states; IDIOS same-origin direct/reload routes; standalone PWA route; and copy-link behavior when no handler is available.
+10. Verify the signed IDIOS product lock pins the Shelf UI manifest path/size/hash and contract version; the running descriptor matches it; every asset path/MIME/size/SHA-256 and transitive import is validated; hashed URLs are immutable and no-transform; SRI/CSP are enforced in the actual browser; no integrated service worker or remote asset/API access is present; stale pages receive build-change reload; and runtime/UI update and rollback remain atomic.
