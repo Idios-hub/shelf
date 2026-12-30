@@ -34,6 +34,16 @@ If a Shelf release has no valid UI manifest or descriptor match, IDIOS disables 
 
 Normative contract: [ADR-0033](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0033-integrated-ui-asset-contract.md) and [Product Integration Contract §8.3](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md).
 
+### HTTP error, idempotency and retry contract
+
+Shelf follows [ADR-0036](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md), the [Operation and Event Semantics](https://github.com/Idios-hub/spec/blob/main/docs/contracts/operation-semantics.md), the [Endpoint Error and Retry Matrix](https://github.com/Idios-hub/spec/blob/main/docs/contracts/endpoint-error-retry-matrix.md), and the [Problem Details schema](https://github.com/Idios-hub/spec/blob/main/schemas/problem-details.schema.json).
+
+Every Shelf state-changing command requires Idempotency-Key and produces/updates its durable Shelf Operation; same-key/same-request replays the original Operation/result, and the same key with a different semantic request returns 409 `idempotency_key_reused`. This includes import creation, every accepted chunk, import completion/cancellation, document-open/session creation, progress replacement, annotation update/delete, and creation of annotations/bookmarks/quotes. Chunk keys are bound to exact import ID, chunk index and SHA-256; a byte-different payload at an accepted index returns 409 `chunk_conflict` and never overwrites the accepted chunk.
+
+Progress replacement and versioned annotation update/delete require strong If-Match. Missing preconditions return 428; stale validators return 412 with no mutation, requiring refetch/merge and a new intent/key. GET/HEAD, Reader search, and deep-link resolution are read-only and safe to repeat; they do not create an Operation or require Idempotency-Key. A 202 is durable admission with Location to the Operation; a lost response is recovered by querying the import/session/Operation or replaying the exact request with the same key.
+
+Shelf API errors use RFC 9457 `application/problem+json`, stable machine code/status, request ID and retry directive. A 408 is pre-admission only; a 429/503 is retryable only when rejected before admission; 500/502/504 may carry uncertain effect status and require the owning Operation to be queried/reconciled. Shelf never treats timeout as proof that an import/chunk/document/progress mutation failed.
+
 ## Canonical profile and library
 
 - Multiple owner-managed Shelf profiles are supported in v1; the first created profile becomes the optional default for standalone launch. The profile catalog is available from the Shelf launcher/supervisor control plane without opening a library database. The default may be highlighted in the standalone picker but requires confirmation when multiple profiles exist; it is not an implicit IDIOS binding.
