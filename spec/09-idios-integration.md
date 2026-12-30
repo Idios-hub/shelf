@@ -34,7 +34,7 @@ Shelf is the sole authority for library/document identity, imported PDF bytes, e
 
 ## v1 integrated capabilities
 
-Shelf provides library/profile discovery, paginated document listing, import, document metadata, document content streaming, open/deep-link, reading progress read/write, annotation CRUD, bookmark CRUD, quote CRUD, Reader search, and event stream. Exact paths and common HTTP semantics are in the canonical [Product Integration Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md). The detailed HTTP Range/partial-content behavior and resumable import protocol are not yet frozen; they are tracked as CPD-007 in the [cross-product contract detail register](https://github.com/Idios-hub/spec/blob/main/docs/contracts/contract-detail-register.md).
+Shelf provides library/profile discovery, paginated document listing, import, document metadata, document content streaming, open/deep-link, reading progress read/write, annotation CRUD, bookmark CRUD, quote CRUD, Reader search, and event stream. Exact paths and common HTTP semantics are in the canonical [Product Integration Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md). The HTTP Range/partial-content behavior and resumable import protocol are accepted in [ADR-0031](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0031-shelf-document-transfer.md). Shelf serves immutable PDF bytes with strong content-derived ETags and single byte ranges, including defined 206/416 and conditional-request semantics. Imports use durable 4 MiB chunk sessions with per-chunk and whole-file SHA-256 verification, one durable import Operation, recoverable commit, restart resume, cancellation, and 24-hour idle/72-hour absolute staging expiry. Implementation and browser/crash-recovery conformance remain pending.
 
 The IDIOS host may expose navigation, global search entry points, project/note/plan links, and cross-domain launch context. It may not read Shelf's private SQL schema or use a file path as an object identity.
 
@@ -65,3 +65,4 @@ Shelf exports its own records and any Shelf-managed PDF content as a product-own
 5. Verify UI proxy and IPC peer authentication on Windows, Linux, and macOS.
 6. Verify process restart, update rollback, unavailable state, event resume, and idempotent retry.
 7. Verify standalone and integrated Shelf export/restore and inclusion in .idiosbackup.
+8. Verify PDF.js partial loading (206/416, ETag/If-Range and exact Content-Length), streaming through the IDIOS same-origin proxy, interrupted chunk resume, checksum rejection, commit-crash recovery, cancellation and staging cleanup.
