@@ -134,7 +134,7 @@ Backend code follows `domain → application → ports → adapters`. The SQLite
 
 - The standalone Shelf shell and IDIOS integration must attach to one per-profile Shelf runtime; a profile lease prevents two writable runtimes or concurrent migrations.
 - The first release uses one default Shelf profile per OS user unless the user creates another profile explicitly.
-- Runtime discovery exposes product identity, build ID, contract versions, profile ID, capabilities, health, and readiness. IDIOS disables only the Shelf integration when compatibility/readiness fails.
+- Runtime discovery exposes product identity, build ID, contract versions, profile ID, capabilities, health, and readiness. IDIOS disables only the Shelf integration when compatibility/readiness fails. When the integrated Reader UI is included, the Shelf product descriptor advertises `idios.integrated-ui` in `supported_contracts` and exposes `GET /.well-known/integrated-ui.json` with the exact UI manifest digest and UI contract version; see [ADR-0033](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0033-integrated-ui-asset-contract.md) and the [runtime descriptor schema](https://github.com/Idios-hub/spec/blob/main/schemas/integrated-ui-runtime-descriptor.schema.json).
 - IDIOS browser requests are same-origin requests to the IDIOS host; the host proxies authorized operations to Shelf over OS IPC. Browser JavaScript never receives the IPC endpoint or process credential.
 - Managed PDF imports are stored once by Shelf. External file links remain external and are reported as external dependencies in backups unless the user elects to include them.
 - Shelf owns all mutations to Reader data and managed content. Cross-product references do not grant access and are never path-based.
