@@ -36,13 +36,22 @@ Normative contract: [ADR-0033](https://github.com/Idios-hub/spec/blob/main/docs/
 
 ## Canonical profile and library
 
-- One default Shelf profile per OS user for the initial desktop release.
+- Multiple owner-managed Shelf profiles are supported in v1; the first created profile becomes the optional default for standalone launch. The default is not an implicit IDIOS binding.
 - The profile contains a Shelf-owned database, migrations, managed content directory, and secure access-locator store.
 - A managed import creates one Shelf-managed content copy. An external link stores an opaque locator separately and never claims ownership of the external file.
 - IDs are stable UUIDv7 and are independent of paths or content fingerprints.
 - IDIOS stores only product ID, profile ID, object type, object ID, optional version, safe display snapshot, and deep link.
 - The standalone Shelf UI and IDIOS integrated view resolve and mutate the same objects through the Shelf API.
 - Browser-only IndexedDB profiles are separate; no implicit peer sync or merging.
+
+
+### Profile identity and binding
+
+Every Shelf library/profile has a Shelf-generated immutable UUIDv7. The IDIOS workspace ID is its own IDIOS profile ID and is not equal to, or inferred from, the Shelf profile ID. IDIOS stores one explicit binding from a workspace to an exact Shelf profile; each Shelf profile may be actively bound to at most one IDIOS workspace in v1. The binding is owned by IDIOS, while Shelf remains the authority for profile existence, name, default, archive, Trash/recovery and purge.
+
+Shelf standalone and the integrated Reader surface attach to the same exact Shelf profile/runtime. Standalone selection uses a profile picker when more than one profile is eligible. IDIOS passes the persisted bound profile ID and never substitutes the default or last-opened profile. Detaching the IDIOS binding preserves all Shelf data. Deleting an IDIOS workspace does not cascade into Shelf. If a Shelf profile is archived/deleted from standalone, Shelf emits a lifecycle invalidation and IDIOS marks the binding unavailable; no cross-product deletion follows.
+
+Shelf profile management is exposed through the common owner API in [Product Integration Contract §§2.1–2.3](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md). Restore allocates a new Shelf profile ID and consumes the complete source-to-target mapping before rewriting Shelf-owned references.
 
 ## v1 integrated capabilities
 
@@ -100,3 +109,5 @@ Normative rules: [ADR-0034](https://github.com/Idios-hub/spec/blob/main/docs/dec
 10. Verify the signed IDIOS product lock pins the Shelf UI manifest path/size/hash and contract version; the running descriptor matches it; every asset path/MIME/size/SHA-256 and transitive import is validated; hashed URLs are immutable and no-transform; SRI/CSP are enforced in the actual browser; no integrated service worker or remote asset/API access is present; stale pages receive build-change reload; and runtime/UI update and rollback remain atomic.
 11. Verify Shelf's product snapshot captures the profile/database/event watermark/reference index/content inventory from one consistency boundary; the coordinator dispatches IDIOS/Shelf/Viraz concurrently and enforces a 30-second bounded capture window without a global write pause; pinned PDF bytes survive concurrent Reader updates/Trash/GC; each reference index is streamed and checksummed; known-deleted targets retain tombstones; missing/out-of-scope targets force PARTIAL; and format 1.1 restore obeys event-epoch continuity and profile isolation.
 12. Verify the Shelf export API accepts the selected profile and barrier IDs, captures Reader records/event watermark/reference edges/tombstones/PDF content inventory at one local consistency boundary, and streams a matching reference index; run concurrent annotation/progress/PDF changes and Trash/GC while exporting to prove immutable snapshot bytes; validate 30-second bounded capture, known-deleted versus unresolved targets, unavailable index reporting, explicit PARTIAL export, backup 1.1 restore and event-epoch rotation when continuity is not restored.
+
+13. Verify Shelf profile catalog/list/create/rename/default/archive/Trash/recovery/permanent purge; profile UUIDs remain stable through rename and restore; exact profile selection and no default/last-used fallback; one active IDIOS binding per Shelf profile; standalone/IDIOS attachment to the same runtime; no cascading deletion from IDIOS workspace deletion; and new profile ID/source-to-target reference mapping during backup restore.
