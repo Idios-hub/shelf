@@ -83,10 +83,15 @@ Sync is a separate optional service, not a hidden requirement of AI or Reader. I
 
 Version commands/events for document import/open/close, progress updates, annotation CRUD, AI submit/stream/cancel, citation resolution, export/import, and local reminders. Use stable opaque IDs; paths and platform URIs are locators, not document identity.
 
-Potential links:
-- shelf://document/{documentId}?page={pageNumber}
-- shelf://annotation/{annotationId}
-- shelf://ai-job/{jobId}
+Canonical v1 deep links are profile-bound:
+- `shelf://document/{documentId}?profile_id={profileId}&page={zeroBasedPage}`
+- `shelf://document/{documentId}?profile_id={profileId}` (saved reading position)
+- `shelf://annotation/{annotationId}?profile_id={profileId}`
+- `shelf://quote/{quoteId}?profile_id={profileId}`
+
+Shelf owns the OS `shelf://` scheme registration and the owner-side resolver. Integrated IDIOS links use IDIOS same-origin `/shelf/open/...` routes; standalone Shelf web/PWA uses `/open/...` routes on its own origin. All routes resolve the same Shelf-owned profile/object identity. See [ADR-0032](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0032-shelf-deep-link-resolution.md).
+
+A Shelf-local AI job URI is not part of the v1 cross-product resolver; it must not be interpreted as a Viraz task link.
 
 ## Dependency direction
 
